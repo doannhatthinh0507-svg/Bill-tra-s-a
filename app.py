@@ -33,3 +33,5 @@
         st.download_button("🧾 Tải bill (.txt)", "\n".join(lines), "bill.txt", use_container_width=True)
         if st.button("Xóa hết", use_container_width=True):
             cart.clear(); st.rerun()
+
+Antigravity
