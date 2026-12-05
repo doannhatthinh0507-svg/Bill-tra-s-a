@@ -1,35 +1,35 @@
-"""App tính bill quán trà sữa (Python + Tkinter). Chạy: python3 bill_tra_sua.py"""
-import tkinter as tk
-from tkinter import ttk, messagebox
-MENU = {
-    "Trà sữa trân châu": 35000, "Trà sữa matcha": 40000,
-    "Trà sữa khoai môn": 38000, "Hồng trà sữa": 32000,
-    "Trà đào cam sả": 38000, "Trà vải": 36000, "Trà chanh": 25000,
-    "Cà phê sữa": 28000, "Bạc xỉu": 30000, "Sinh tố xoài": 42000,
-    "Cookie đá xay": 45000, "Sữa tươi trân châu đường đen": 42000,
-}
-SIZES = {"S": -5000, "M": 0, "L": 7000}
-TOPPINGS = {"Trân châu đen": 5000, "Thạch dừa": 5000, "Pudding": 7000,
-            "Kem cheese": 10000, "Thạch trái cây": 5000}
-def money(n):
-    return f"{round(n):,}".replace(",", ".") + "đ"
-def unit_price(drink, size, tops):
-    return MENU[drink] + SIZES[size] + sum(TOPPINGS[t] for t in tops)
-def calc_bill(items, discount_pct=0, paid=0):
-    sub = sum(i["price"] * i["qty"] for i in items)
-    disc = sub * max(0, min(100, discount_pct)) / 100
-    total = sub - disc
-    return sub, disc, total, max(0, paid - total)
-class App(tk.Tk):
-    def __init__(self):
-        super().__init__()
-        self.title("🧋 Quán Trà Sữa - Tính Bill")
-        self.geometry("900x560")
-        self.items = []  # {name,size,tops,price,qty}
-        left = ttk.LabelFrame(self, text="Chọn sản phẩm")
-        left.pack(side="left", fill="both", expand=True, padx=8, pady=8)
-        ttk.Label(left, text="Món:").pack(anchor="w")
-        self.lb = tk.Listbox(left, exportselection=False, height=12)
-        for n, p in MENU.items():
-            self.lb.insert("end", f"{n} - {money(p)}")
-        self.lb.selection_set(0)
+        if c2.button("➕", key=f"p{i}"):
+            it["qty"] += 1; st.rerun()
+        if c3.button("➖", key=f"m{i}"):
+            it["qty"] -= 1
+            if it["qty"] <= 0:
+                cart.pop(i)
+            st.rerun()
+        if c4.button("🗑", key=f"d{i}"):
+            cart.pop(i); st.rerun()
+
+    st.divider()
+    disc = st.number_input("Giảm giá (%)", 0, 100, 0)
+    paid = st.number_input("Khách đưa (đ)", 0, step=1000)
+    sub = sum(i["price"] * i["qty"] for i in cart)
+    dv = sub * disc / 100
+    total = sub - dv
+    st.write(f"Tạm tính: **{money(sub)}**")
+    st.write(f"Giảm giá: **-{money(dv)}**")
+    st.metric("TỔNG CỘNG", money(total))
+    if paid:
+        if paid >= total:
+            st.success(f"Tiền thừa: {money(paid - total)}")
+        else:
+            st.error(f"Còn thiếu: {money(total - paid)}")
+
+    if cart:
+        lines = ["===== QUÁN TRÀ SỮA ====="]
+        for i in cart:
+            t = f" + {', '.join(i['tops'])}" if i["tops"] else ""
+            lines.append(f"{i['name']} ({i['size']}){t}\n   {i['qty']} x {money(i['price'])} = {money(i['price'] * i['qty'])}")
+        lines += ["-" * 24, f"Tạm tính: {money(sub)}", f"Giảm giá: -{money(dv)}",
+                  f"TỔNG: {money(total)}", "Cảm ơn quý khách!"]
+        st.download_button("🧾 Tải bill (.txt)", "\n".join(lines), "bill.txt", use_container_width=True)
+        if st.button("Xóa hết", use_container_width=True):
+            cart.clear(); st.rerun()
