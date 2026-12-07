@@ -1,0 +1,1 @@
+-- Initial migration: baseline schema is in database/schema.sql
